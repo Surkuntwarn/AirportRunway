@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111a42" />
+  <meta name="description" content="Airport Runway — a playable priority queue and min-heap DSA game." />
+  <title>Airport Runway | Priority Queue Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Airport Runway home" id="brandHome">
+        <span class="brand-mark" aria-hidden="true">✈</span>
+        <span class="brand-copy"><strong>SKY<span>OPS</span></strong><small>ATC TRAINING SIMULATOR</small></span>
+      </a>
+      <div class="topbar-center"><span class="live-dot"></span><span id="topStatus">SIMULATOR READY</span></div>
+      <div class="topbar-right">
+        <span class="level-chip">DSA CHALLENGE <b>10</b></span>
+        <button class="icon-button" id="soundToggle" type="button" aria-label="Toggle sound" title="Toggle sound"><span id="soundIcon">♪</span></button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME SCREEN -->
+      <section class="screen home-screen" id="homeScreen">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> AIR TRAFFIC CONTROL · TRAINING 10</div>
+            <h1>Every second<br><em>counts.</em></h1>
+            <p class="hero-description">You are in control of the airport. Prioritise emergencies, watch the fuel gauges, and guide every aircraft to a safe landing.</p>
+            <div class="hero-actions">
+              <button class="primary-button" id="startGameBtn" type="button">START CONTROL <span>→</span></button>
+              <button class="secondary-button" id="howToBtn" type="button">HOW TO PLAY <span>↗</span></button>
+            </div>
+            <div class="hero-facts">
+              <div><strong>MIN-HEAP</strong><small>Priority engine</small></div>
+              <div><strong>03 LIVES</strong><small>Safety margin</small></div>
+              <div><strong>REAL-TIME</strong><small>Incoming flights</small></div>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="Illustration of aircraft approaching a runway">
+            <div class="visual-sun"></div>
+            <div class="visual-cloud cloud-one"></div><div class="visual-cloud cloud-two"></div>
+            <div class="radar-ring ring-one"></div><div class="radar-ring ring-two"></div>
+            <div class="hero-plane plane-one">✈</div>
+            <div class="hero-plane plane-two">✈</div>
+            <div class="hero-plane plane-three">✈</div>
+            <div class="visual-runway"><span>RWY 09 / 27</span><div class="runway-dashes"></div></div>
+            <div class="visual-tag tag-one"><i class="tag-red"></i> EMERGENCY</div>
+            <div class="visual-tag tag-two"><i class="tag-green"></i> FUEL 25%</div>
+            <div class="visual-coordinate">18°34' N&nbsp; 73°55' E</div>
+          </div>
+        </div>
+        <div class="home-bottom">
+          <div class="objective-card"><span class="objective-icon">◎</span><div><strong>YOUR MISSION</strong><small>Land the aircraft in the exact order returned by the priority queue.</small></div></div>
+          <div class="home-stat"><strong>01</strong><span>SELECT</span></div><div class="home-stat"><strong>02</strong><span>VERIFY</span></div><div class="home-stat"><strong>03</strong><span>LAND</span></div>
+        </div>
+      </section>
+
+      <!-- GAME SCREEN -->
+      <section class="screen game-screen hidden" id="gameScreen">
+        <div class="game-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> LIVE AIRSPACE · RUNWAY 09</div><h2>Airport <em>runway</em></h2></div>
+          <div class="heading-actions">
+            <button class="ghost-button" id="pauseBtn" type="button"><span id="pauseIcon">Ⅱ</span> <span id="pauseText">PAUSE</span></button>
+            <button class="ghost-button" id="endShiftBtn" type="button">END SHIFT</button>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="flight-deck panel">
+            <div class="deck-topline">
+              <div class="deck-label"><span class="live-dot"></span> AIRSPACE MONITOR</div>
+              <div class="weather-label"><span>☀</span> CLEAR · VISIBILITY 10 KM</div>
+            </div>
+            <div class="airspace" id="airspace">
+              <div class="airspace-grid"></div>
+              <div class="cloud cloud-a"><i></i><i></i><i></i></div>
+              <div class="cloud cloud-b"><i></i><i></i><i></i></div>
+              <div class="cloud cloud-c"><i></i><i></i><i></i></div>
+              <div class="tower"><div class="tower-roof"></div><div class="tower-cabin"><span class="tower-window"></span></div><div class="tower-shaft"></div><div class="tower-base"></div></div>
+              <div class="airspace-label label-left">HOLDING PATTERN <span>◌</span></div>
+              <div class="airspace-label label-right">SELECT AN AIRCRAFT TO ASSIGN LANDING</div>
+              <div class="flight-layer" id="flightLayer" aria-label="Aircraft in the air"></div>
+              <div class="empty-airspace hidden" id="emptyAirspace"><span>✈</span><strong>AIRSPACE CLEAR</strong><small>Waiting for incoming aircraft…</small></div>
+              <div class="runway-wrap">
+                <div class="runway-lights runway-lights-top"></div>
+                <div class="runway"><span class="runway-number">09</span><div class="runway-centerline"></div><span class="runway-number">27</span></div>
+                <div class="runway-lights runway-lights-bottom"></div>
+                <div class="runway-caption"><span>ACTIVE RUNWAY</span><b>09</b><span>3,200 M</span></div>
+              </div>
+              <div class="landing-plane hidden" id="landingPlane">✈</div>
+              <div class="crash-flash hidden" id="crashFlash">!</div>
+              <div class="paused-overlay hidden" id="pausedOverlay"><div class="pause-symbol">Ⅱ</div><strong>SIMULATION PAUSED</strong><span>Resume control to continue the operation.</span><button type="button" id="resumeOverlayBtn">RESUME FLIGHTS</button></div>
+            </div>
+            <div class="deck-footer">
+              <div class="selected-readout"><span class="readout-icon">⌖</span><div><small>SELECTED AIRCRAFT</small><strong id="selectedReadout">None selected</strong></div></div>
+              <div class="turn-readout"><small>LANDING TURN</small><strong id="turnReadout">01</strong></div>
+              <div class="arrival-readout"><small>NEXT ARRIVAL IN</small><strong id="arrivalCountdown">18s</strong></div>
+            </div>
+          </section>
+
+          <aside class="side-column">
+            <section class="queue-panel panel">
+              <div class="panel-heading"><div><span class="eyebrow-mini">LIVE DATA STRUCTURE</span><h3>Priority <em>queue</em></h3></div><span class="queue-count" id="queueCount">04</span></div>
+              <div class="priority-rule"><span>MIN-HEAP ORDER</span><span>EMERGENCY <b>↑</b> &nbsp; LOW FUEL <b>↑</b></span></div>
+              <div class="queue-list" id="queueList" aria-live="polite"></div>
+              <div class="queue-empty hidden" id="queueEmpty"><span>✓</span><strong>All clear</strong><small>No aircraft waiting to land.</small></div>
+              <button class="add-plane-button" id="addPlaneBtn" type="button"><span>＋</span> ADD INCOMING AIRCRAFT</button>
+            </section>
+
+            <section class="control-panel panel">
+              <div class="panel-heading compact"><div><span class="eyebrow-mini">LANDING CONTROL</span><h3>Runway <em>clearance</em></h3></div><span class="control-signal" id="controlSignal">● READY</span></div>
+              <div class="clearance-summary"><div><small>EXPECTED NEXT</small><strong id="expectedPlane">—</strong></div><div class="expected-priority" id="expectedPriority">WAITING</div></div>
+              <button class="land-button" id="landBtn" type="button" disabled><span class="land-plane-icon">✈</span> AUTHORISE LANDING <span class="land-arrow">→</span></button>
+              <p class="control-hint" id="controlHint">Select an aircraft in the airspace or queue.</p>
+              <div class="lives-row"><div class="lives-label"><span>♥</span> SAFETY LIVES</div><div class="life-icons" id="lifeIcons" aria-label="3 lives remaining">♥ ♥ ♥</div></div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="lower-grid">
+          <section class="stats-strip panel">
+            <div class="metric"><span class="metric-icon score-icon">✦</span><div><small>TOTAL SCORE</small><strong id="scoreValue">0000</strong></div></div>
+            <div class="metric-divider"></div>
+            <div class="metric"><span class="metric-icon safe-icon">✓</span><div><small>SAFE LANDINGS</small><strong id="correctValue">00</strong></div></div>
+            <div class="metric-divider"></div>
+            <div class="metric"><span class="metric-icon risk-icon">!</span><div><small>INCIDENTS</small><strong id="incidentValue">00</strong></div></div>
+            <div class="metric-divider"></div>
+            <div class="metric"><span class="metric-icon fuel-icon">⌁</span><div><small>FUEL BURN / TURN</small><strong>−08%</strong></div></div>
+          </section>
+          <section class="activity-panel panel">
+            <div class="activity-head"><div><span class="eyebrow-mini">SYSTEM ACTIVITY</span><h3>Heap <em>operations</em></h3></div><button id="toggleHeapBtn" class="tiny-link" type="button">VIEW HEAP ARRAY <span>↗</span></button></div>
+            <div class="activity-content"><div class="operation-log" id="operationLog" aria-live="polite"><div class="log-entry"><span class="log-dot"></span><span>System initialised. Waiting for start command.</span><time>--:--</time></div></div><div class="heap-array hidden" id="heapArray" aria-label="Current min heap array"></div></div>
+          </section>
+        </div>
+
+        <footer class="game-footer"><span>SKYOPS TRAINING ENVIRONMENT <b>·</b> DSA / PRIORITY QUEUE</span><span>ONE LANDING PER TURN <b>·</b> FUEL −8% FOR WAITING AIRCRAFT</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div class="modal-backdrop hidden" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="modal-card instruction-modal">
+      <button class="modal-close" data-close-modal="howModal" type="button" aria-label="Close">×</button>
+      <span class="eyebrow-mini">FLIGHT MANUAL · 01</span><h2 id="howTitle">How to <em>play</em></h2>
+      <p class="modal-intro">Keep the airspace safe by choosing the aircraft that has the highest landing priority.</p>
+      <div class="instruction-list">
+        <div><b>01</b><section><strong>SELECT</strong><p>Click any aircraft in the sky or its row in the priority queue.</p></section></div>
+        <div><b>02</b><section><strong>CHECK THE HEAP</strong><p>Emergencies always come first. Otherwise, the lowest fuel percentage has priority.</p></section></div>
+        <div><b>03</b><section><strong>AUTHORISE LANDING</strong><p>Land the aircraft at the top of the min-heap to earn points. A wrong choice costs one life.</p></section></div>
+        <div><b>04</b><section><strong>WATCH THE FUEL</strong><p>Every landing turn burns 8% fuel from all waiting aircraft. An aircraft reaching 0% crashes automatically.</p></section></div>
+      </div>
+      <div class="priority-example"><span>PRIORITY</span><b class="priority-emergency">EMERGENCY</b><i>→</i><b>LOWEST FUEL</b><i>→</i><b>EARLIEST ARRIVAL</b></div>
+      <button class="primary-button full-button" id="startFromHowBtn" type="button">UNDERSTOOD — START <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- ADD AIRCRAFT MODAL -->
+  <div class="modal-backdrop hidden" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <form class="modal-card add-form" id="addPlaneForm">
+      <button class="modal-close" data-close-modal="addModal" type="button" aria-label="Close">×</button>
+      <span class="eyebrow-mini">CREATE OPERATION · INSERT</span><h2 id="addTitle">Incoming <em>aircraft</em></h2>
+      <p class="modal-intro">Add a plane to the priority queue. The min-heap will automatically find its correct position.</p>
+      <label for="callsignInput">AIRCRAFT CALLSIGN</label>
+      <input id="callsignInput" name="callsign" type="text" maxlength="12" placeholder="e.g. SKY 204" required autocomplete="off" />
+      <div class="form-row"><div><label for="fuelInput">FUEL LEVEL</label><select id="fuelInput" name="fuel"><option value="15">15% · Critical</option><option value="25" selected>25% · Low</option><option value="40">40% · Limited</option><option value="60">60% · Moderate</option><option value="85">85% · High</option><option value="100">100% · Full</option></select></div><div><label for="statusInput">FLIGHT STATUS</label><select id="statusInput" name="status"><option value="normal" selected>Normal</option><option value="emergency">Emergency</option></select></div></div>
+      <button class="primary-button full-button" type="submit">INSERT INTO QUEUE <span>＋</span></button>
+      <small class="form-note">CRUD · CREATE: INSERT AIRCRAFT INTO THE MIN-HEAP</small>
+    </form>
+  </div>
+
+  <!-- RESULT / GAME OVER MODAL -->
+  <div class="modal-backdrop hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card result-card">
+      <div class="result-emblem" id="resultEmblem">✈</div><span class="eyebrow-mini" id="resultEyebrow">SHIFT REPORT · COMPLETE</span>
+      <h2 id="resultTitle">Good <em>work.</em></h2><p class="modal-intro" id="resultSubtitle">Your air traffic control shift has ended.</p>
+      <div class="result-score"><small>FINAL SCORE</small><strong id="finalScore">0000</strong></div>
+      <div class="report-grid"><div><small>SAFE LANDINGS</small><strong id="finalCorrect">00</strong></div><div><small>WRONG LANDINGS</small><strong id="finalWrong">00</strong></div><div><small>AUTO CRASHES</small><strong id="finalCrashed">00</strong></div><div><small>TURNS COMPLETED</small><strong id="finalTurns">00</strong></div></div>
+      <div class="result-message" id="resultMessage"></div>
+      <button class="primary-button full-button" id="playAgainBtn" type="button">PLAY AGAIN <span>↻</span></button>
+      <button class="text-button" id="homeFromResultBtn" type="button">BACK TO HOME</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="game.js"></script>
+</body>
+</html>
